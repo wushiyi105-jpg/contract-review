@@ -1,33 +1,146 @@
 {
   "case_id": "contract-review-synthetic-001",
-  "title": "合同体检",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
-  "facts": {
-    "synthetic": true,
-    "scenario": "合成样例：合同体检；仅用于建仓与契约测试，不代表真实业务记录",
-    "matter": "合成合同/事项",
-    "clauses": [
-      {
-        "id": "C-01",
-        "text": "合成条款原文"
-      }
-    ],
-    "timeline": [
-      {
-        "date": "2026-11-01",
-        "event": "合成事件"
-      }
-    ],
-    "jurisdiction": "示例地区，需按真实适用法域复核"
+  "title": "智能质检平台采购框架合同 · 条款体检",
+  "contract_date": "2026-12-01",
+  "synthetic": true,
+  "context": "合成合同，仅用于条款体检与契约测试；不对应任何真实交易、当事人或谈判记录。",
+  "matter": {
+    "contract_type": "采购框架合同",
+    "our_side": "甲方",
+    "counterparty": "乙方 · 合成科技有限公司",
+    "our_role": "采购方",
+    "jurisdiction": "中华人民共和国 · 上海"
   },
-  "sources": [
+  "commercial": {
+    "amount": 1200000.0,
+    "currency": "CNY",
+    "term_months": 24,
+    "payment_milestones": [
+      { "name": "预付款", "ratio_percent": 40, "days_after": 10 },
+      { "name": "验收款", "ratio_percent": 40, "days_after": 30 },
+      { "name": "质保金", "ratio_percent": 20, "days_after": 30 }
+    ],
+    "payment_days": 90,
+    "acceptance_days": 15,
+    "warranty_months": 12,
+    "penalty_ratio_percent": 25,
+    "liability_cap_ratio_percent": 20,
+    "notice_days": 30,
+    "auto_renew": true,
+    "dispute_forum": "乙方所在地人民法院",
+    "ip_ownership": "定制开发成果归甲方所有，乙方保留通用组件权利"
+  },
+  "clauses": [
     {
-      "name": "合同体检合成样例",
-      "version": "2026-12-10",
-      "note": "synthetic fixture"
+      "clause_id": "C-01",
+      "heading": "合同主体与签署",
+      "text": "甲方：合成制造有限公司，统一社会信用代码 91310000SYNTHA01；乙方：合成科技有限公司，统一社会信用代码 91310000SYNTHB02。双方经法定代表人授权签署并加盖合同专用章，签署后生效。"
+    },
+    {
+      "clause_id": "C-02",
+      "heading": "标的与配置",
+      "text": "甲方向乙方采购智能质检平台一套，含 12 个检测工位授权与一年现场支持，数量与配置见附件一。"
+    },
+    {
+      "clause_id": "C-03",
+      "heading": "交付安排",
+      "text": "乙方应于 2027 年 3 月 31 日前将全部标的交付至甲方上海工厂指定收货区，运输与保险费用由乙方承担。"
+    },
+    {
+      "clause_id": "C-04",
+      "heading": "验收",
+      "text": "甲方应于到货后 15 个工作日内，按附件二技术指标完成验收并出具书面验收结论；验收不合格的处理按质量条款执行。"
+    },
+    {
+      "clause_id": "C-05",
+      "heading": "合同价款与付款",
+      "text": "合同总价为人民币 1,200,000.00 元（含税）。付款节点为：合同签署后 10 日内支付预付款 40%；验收合格后 30 日内支付验收款 40%；质保期满后 30 日内支付质保金 20%。甲方付款期限为验收合格后 90 日。"
+    },
+    {
+      "clause_id": "C-06",
+      "heading": "逾期交付违约责任",
+      "text": "乙方逾期交付的，每逾期一日按合同总价的 0.5% 向甲方支付违约金。"
+    },
+    {
+      "clause_id": "C-07",
+      "heading": "质量保证与救济",
+      "text": "交付物不符合附件二技术指标的，甲方有权要求乙方在 15 个工作日内整改；整改后仍不合格的，甲方有权要求减少价款或退货。"
+    },
+    {
+      "clause_id": "C-08",
+      "heading": "质保与售后",
+      "text": "质保期为验收合格之日起 12 个月，质保期内乙方应提供远程响应与现场维护，响应时限为 4 小时。"
+    },
+    {
+      "clause_id": "C-09",
+      "heading": "赔偿范围",
+      "text": "一方违约给对方造成损失的，赔偿范围限于对方直接损失，不含间接损失与预期利益。"
+    },
+    {
+      "clause_id": "C-10",
+      "heading": "合同期限与续约",
+      "text": "本合同有效期为 24 个月，自签署之日起算。期限届满前 30 日双方均未提出书面异议的，合同自动续约 12 个月。"
+    },
+    {
+      "clause_id": "C-11",
+      "heading": "合同解除",
+      "text": "乙方有权随时解除本合同且无需承担违约责任；甲方解除合同应提前 60 日书面通知，并支付已实际发生的费用。"
+    },
+    {
+      "clause_id": "C-12",
+      "heading": "保密",
+      "text": "双方对履约中知悉的商业秘密承担保密义务，未经对方同意不得向第三方披露，保密义务永久有效。"
+    },
+    {
+      "clause_id": "C-13",
+      "heading": "知识产权",
+      "text": "乙方为本合同定制开发的功能模块，其知识产权归甲方所有；乙方对通用组件的在先权利不受影响。"
+    },
+    {
+      "clause_id": "C-14",
+      "heading": "不可抗力",
+      "text": "因不可抗力导致合同不能履行的，包括但不限于政策调整、市场变化，双方互不承担责任。"
+    },
+    {
+      "clause_id": "C-15",
+      "heading": "争议解决",
+      "text": "因本合同发生的争议，双方应友好协商；协商不成的，由乙方所在地人民法院管辖。"
+    },
+    {
+      "clause_id": "C-16",
+      "heading": "附件效力",
+      "text": "本合同附件一、附件二为本合同组成部分，与正文具有同等效力；附件与正文冲突时，以正文为准。"
+    },
+    {
+      "clause_id": "C-17",
+      "heading": "其他约定",
+      "text": "本合同未尽事宜，双方可另行议定；任何口头承诺均不构成对本合同的修改。"
+    },
+    {
+      "clause_id": "C-18",
+      "heading": "文本与份数",
+      "text": "本合同一式肆份，甲乙双方各执贰份，具有同等法律效力。"
     }
   ],
-  "user_preferences": [
-    "待阶段 B 由用户输入补充"
+  "documents": [
+    { "doc_id": "D01", "name": "采购合同正本", "required": true, "present": true },
+    { "doc_id": "D02", "name": "附件一 配置与数量清单", "required": true, "present": true },
+    { "doc_id": "D03", "name": "附件二 技术指标", "required": true, "present": true },
+    { "doc_id": "D04", "name": "乙方营业执照副本", "required": true, "present": true },
+    { "doc_id": "D05", "name": "乙方签约授权委托书", "required": true, "present": false }
+  ],
+  "sources": [
+    {
+      "name": "企业采购合同条款清单（合成版）",
+      "version": "2026-12-01",
+      "effective_from": "2026-12-01",
+      "note": "21 项必备条款与 12 条异常规则口径"
+    },
+    {
+      "name": "民法典合同编要点摘录（合成版）",
+      "version": "2026-12-01",
+      "effective_from": "2026-12-01",
+      "note": "违约金调整、格式条款与免责边界"
+    }
   ]
 }

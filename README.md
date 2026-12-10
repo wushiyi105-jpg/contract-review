@@ -1,22 +1,23 @@
 # 合同体检
 
-做「风险体检」非「起草」。本仓从「法务/合规」场景的独立任务出发，不做通用聊天壳。
+做「风险体检」非「起草」。输入一份已经谈定的合同，程序先判条款是否齐、有没有异常条款、风险有多重，模型再在既定事实内写逐条批注、谈判要点和带原文引用的修订候选，产出「条款风险批注与修订对照」。
 
 ## 当前阶段
 
-阶段 A：原创骨架已建立。运行时模型核心路径尚未实现，正式结果不得由规则假装完成。当前 CLI/Web 只提供输入校验、硬事实摘要与 `model_pending` 草稿壳，后续阶段 B 才补齐真实模型调用、确认保存和导出。
+阶段 B（基础自检完成，v0.2.0）：21 项必备条款清单、12 条异常条款规则、风险计数与体检结论由程序算定；运行时模型完成逐条批注与修订候选；行动文本可改写并重跑门禁；三段摘要确认后写入 SQLite；CLI 与三步 Web 工作台可用；JSON / Markdown 导出。
 
 ## 核心模型任务
 
 > 定位条款语义风险并提出有原文引用的谈判修订候选
 
-正式产物：条款风险批注与修订对照
+模型只做四件事：写结论摘要、逐条风险后果、谈判要点、修订候选（含原文引用与修订理由）。等级、结论、金额、覆盖率不得改动；无模型、超时、非法输出或原文引用对不上时显式失败，不用规则代写。
 
-模型负责语义判断、证据选择、归因、分办或生成内容；金额、比率、阈值、资格等硬条件由程序先算，模型不得改写。无模型、超时、非法输出或未知引用时保留输入和失败状态，不伪造成功。
+## 硬事实
 
-## 硬事实与来源
-
-条款完备性清单(20+必备项)+异常条款规则。样例为合成数据，只用于契约测试，不代表实时数据库；正式使用须标注地区、生效日期、版本和来源。
+- 21 项必备条款：主体与签署、标的与交付、价格与支付、违约与责任、变更与终止、保密与知识产权、合规与争议。
+- 12 条异常条款规则：付款期限、预付款比例、违约金比例、责任限额、验收主观化、单方解除、自动续约、争议管辖、知识产权归属、保密期限、不可抗力范围、无限责任。
+- 付款比例合计必须为 100%，按比例折算的金额与合同总价偏差必须为 0。
+- 风险得分只反映条目密度；体检结论三态为 可签 / 修改后签 / 不建议签。
 
 ## 快速开始
 
@@ -24,37 +25,53 @@
 python -m venv .venv
 . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m contract_review intake --input examples/contract-review-case.json --out draft.json
-uvicorn contract_review.iface.web:app --reload
+
+# 1) 只算事实，不调用模型
+python -m contract_review intake --input examples/contract-review-case.json --out facts.json
+
+# 2) 配置运行时模型后生成批注（OpenAI 兼容端点）
+export LLM_BASE_URL=... LLM_MODEL=... LLM_API_KEY=...
+python -m contract_review review --input examples/contract-review-case.json --out bundle.json
+
+# 3) 可改写行动文本，改完重跑门禁
+python -m contract_review review -i examples/contract-review-case.json -o bundle.json \
+  --edit "A1=与对方律师核对高风险条目的责任分配与赔付上限"
+
+# 4) 确认、查看、导出
+python -m contract_review confirm -i examples/contract-review-case.json -b bundle.json -o record.json
+python -m contract_review show --review-id <id>
+python -m contract_review export --review-id <id> --format md --out review.md
+python -m contract_review doctor
 ```
 
-- CLI 独立读取 JSON 输入，写出 `model_pending` 草稿，并对缺失字段返回退出码 2。
-- Web 提供 `GET /`、`POST /intake` 与 `GET /healthz`，返回同一领域草稿结构。
-- `python -m contract_review doctor` 检查包版本和样例可读性。
+- CLI 退出码：2 输入无效、3 模型未配置、4 端点异常、5 输出未过门禁。
+- Web：`GET /`、`/api/sample`、`/api/model-status`、`/healthz`；`POST /api/intake`、`/api/review`、`/api/review/edit`、`/api/confirm`；`GET /api/reviews/{id}` 与 `/export.json`、`/export.md`。
+- 三步工作台：载入合同 → 生成批注并改行动 → 确认导出。
 
 ## 输入样例
 
-`examples/contract-review-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
+`examples/contract-review-case.json` 是合成采购框架合同：18 条条款、5 份附件、2 个来源版本；条款覆盖 15/21，命中 8 条异常规则，风险条目 14 条（高 2、中 6、低 6），阻断项 4 条，结论「修改后签」。它不代表任何真实交易或当事人，请勿当作真实合同使用。
 
 ## 目录
 
 ```text
 contract_review/
-  domain/       输入校验与草稿壳
+  domain/       analysis 常量与校验 / checks 清单与规则 / facts 事实与证据
+                model 运行时调用与门禁 / engine 闭环 / render 渲染 / store 持久化
   iface/        Typer CLI / FastAPI Web
-  templates/    Web 首页
-examples/       合成输入
+  templates/    三步工作台
+examples/       合成合同
 docs/           商用标准、AI 能力边界、构建状态
-tests/          契约测试
+tests/          契约、门禁与端到端测试
 ```
 
 ## 开发边界
 
-- Python 3.10+；依赖用途与运行/开发区分见 `pyproject.toml`。
-- 不在仓库内提交真实 Key；`.env.example` 仅列变量名。
-- 阶段 B 起用合成 OpenAI 兼容 HTTP 端点跑通真实模型路径，真实模型效果另行记录。
-- 商用标准全文见 `docs/PRODUCT_STANDARD.md`，能力边界见 `docs/AI_CAPABILITIES.md`。
+- Python 3.10+，双版本 CI（3.10 / 3.12）。
+- 不在仓库内提交真实 Key；`.env.example` 只列变量名。
+- 测试用本地合成 OpenAI 兼容端点，走真实 HTTP 调用与真实门禁，不把桩当语言模型。
+- 商用标准见 `docs/PRODUCT_STANDARD.md`，能力边界见 `docs/AI_CAPABILITIES.md`。
 
 ## 作者
 
-shiyi · GitHub @wushiyi105-jpg · 18384198104
+罗之之 · 15071889700

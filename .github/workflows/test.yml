@@ -26,6 +26,9 @@ jobs:
       - name: Lint
         run: ruff check .
       - name: Test
+        env:
+          CONTRACT_REVIEW_SYNTHETIC_EVIDENCE: ${{ github.workspace }}/synthetic-http-evidence.json
+          CONTRACT_REVIEW_DB: ${{ github.workspace }}/pytest.db
         run: pytest -q --junitxml=junit.xml
       - name: Upload JUnit
         if: always()
@@ -34,3 +37,50 @@ jobs:
           name: junit-${{ matrix.python-version }}
           path: junit.xml
           if-no-files-found: warn
+      - name: Upload synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python-version }}
+          path: synthetic-http-evidence.json
+          if-no-files-found: warn
+      - name: Wheel external install and CLI smoke
+        run: |
+          python -m pip wheel . --no-deps -w dist
+          python -m venv /tmp/contract-review-wheel
+          /tmp/contract-review-wheel/bin/pip install dist/*.whl
+          CONTRACT_REVIEW_DB=/tmp/contract-review-wheel.db \
+            /tmp/contract-review-wheel/bin/contract_review intake \
+            --input examples/contract-review-case.json --out /tmp/contract-review-facts.json
+          grep -q '"status": "facts_ready"' /tmp/contract-review-facts.json
+          CONTRACT_REVIEW_DB=/tmp/contract-review-wheel.db \
+            /tmp/contract-review-wheel/bin/contract_review doctor
+      - name: Unconfigured model must fail loudly
+        run: |
+          if env -u LLM_BASE_URL -u LLM_MODEL -u LLM_API_KEY \
+            CONTRACT_REVIEW_DB=/tmp/contract-review-wheel.db \
+            /tmp/contract-review-wheel/bin/contract_review review \
+            --input examples/contract-review-case.json --out /tmp/contract-review-bundle.json; then
+            echo "review must fail when the runtime model is not configured"
+            exit 1
+          fi
+          test ! -f /tmp/contract-review-bundle.json
+      - name: Web startup smoke
+        run: |
+          CONTRACT_REVIEW_DB=/tmp/contract-review-web.db \
+            /tmp/contract-review-wheel/bin/uvicorn contract_review.iface.web:app \
+            --host 127.0.0.1 --port 8767 > /tmp/contract-review-web.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8767/healthz > /tmp/contract-review-health.json; then break; fi
+            sleep 1
+          done
+          grep -q '"status":"ok"' /tmp/contract-review-health.json
+          curl -fsS http://127.0.0.1:8767/api/sample > /tmp/contract-review-sample.json
+          grep -q '"synthetic":true' /tmp/contract-review-sample.json
+          curl -fsS -X POST http://127.0.0.1:8767/api/intake \
+            -H 'Content-Type: application/json' \
+            --data-binary @examples/contract-review-case.json > /tmp/contract-review-api.json
+          grep -q '"status":"facts_ready"' /tmp/contract-review-api.json
+          curl -fsS http://127.0.0.1:8767/api/model-status > /tmp/contract-review-model.json
+          grep -q '"configured":false' /tmp/contract-review-model.json
+          curl -fsS http://127.0.0.1:8767/ | grep -q '条款风险批注与修订对照'

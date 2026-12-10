@@ -3,36 +3,401 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>合同体检</title>
+  <title>{{ title }} · 条款风险批注与修订对照</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-           background: #f5f7fb; color: #172033; }
-    main { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
-    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
-            padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
-    .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
-           padding: 6px 12px; font-size: 13px; }
-    h1 { margin: 16px 0 8px; font-size: 32px; }
-    p { line-height: 1.75; color: #46536a; }
-    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-    .grid { display: grid; gap: 14px; margin-top: 24px; }
-    .item { border-top: 1px solid #e8edf5; padding-top: 14px; }
+    :root {
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --accent: #1d4ed8;
+      --high: #b42318;
+      --mid: #b54708;
+      --low: #475467;
+      --ok: #027a48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    header {
+      padding: 20px 28px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { margin: 0 0 4px; font-size: 20px; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .step b { display: block; font-size: 14px; }
+    .step span { color: var(--muted); font-size: 12px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 15px; }
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      resize: vertical;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.ghost { background: #fff; color: var(--accent); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 10px 0 0;
+    }
+    .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .stat b { display: block; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #fbfcfd; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+    .tag.high { color: var(--high); background: #fef3f2; }
+    .tag.mid { color: var(--mid); background: #fffaeb; }
+    .tag.low { color: var(--low); background: #f2f4f7; }
+    .tag.ok { color: var(--ok); background: #ecfdf3; }
+    .finding { border-left: 3px solid var(--line); padding: 6px 0 6px 12px; margin: 12px 0; }
+    .finding.high { border-color: var(--high); }
+    .finding.mid { border-color: var(--mid); }
+    .finding.low { border-color: var(--low); }
+    .finding h3 { margin: 0 0 4px; font-size: 14px; }
+    .finding p { margin: 3px 0; font-size: 13px; }
+    blockquote {
+      margin: 6px 0;
+      padding: 8px 12px;
+      background: #fbfcfd;
+      border-left: 2px solid var(--line);
+      color: #344054;
+      font-size: 13px;
+    }
+    code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .error { color: var(--high); font-size: 13px; margin-top: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 860px) {
+      .steps, .grid2 { grid-template-columns: 1fr; }
+      main { padding: 14px 12px 40px; }
+    }
   </style>
 </head>
 <body>
+<header>
+  <h1>{{ title }}</h1>
+  <p>{{ difference }}｜{{ model_task }}｜正式产物：{{ artifact }}｜v{{ version }}</p>
+</header>
 <main>
-  <section class="card">
-    <span class="tag">A · 原创骨架，模型路径待实现</span>
-    <h1>合同体检</h1>
-    <p>做「风险体检」非「起草」。</p>
-    <div class="grid">
-      <div class="item"><strong>核心模型任务</strong><p>定位条款语义风险并提出有原文引用的谈判修订候选</p></div>
-      <div class="item"><strong>正式产物</strong><p>条款风险批注与修订对照</p></div>
-      <div class="item"><strong>当前接口</strong>
-        <p><code>POST /intake</code> 输入案例 JSON，返回 <code>model_pending</code> 草稿；
-        CLI 使用 <code>python -m contract_review intake</code>。</p></div>
+  <section class="steps">
+    <div class="step"><b>第一步 · 载入合同</b><span>粘贴或载入合成样例，程序先算清单、规则、评分与结论</span></div>
+    <div class="step"><b>第二步 · 生成批注与修订</b><span>运行时模型在给定事实内写风险后果、谈判要点与修订候选</span></div>
+    <div class="step"><b>第三步 · 确认并导出</b><span>可改行动文本，确认后固化三段摘要并导出 JSON / Markdown</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>合同输入</h2>
+    <div class="row">
+      <button id="loadSample" class="ghost">载入合成样例</button>
+      <button id="intake">生成体检事实</button>
+      <button id="review" disabled>生成批注与修订</button>
+      <span class="muted" id="modelHint">模型状态检测中…</span>
+    </div>
+    <textarea id="caseInput" spellcheck="false" placeholder="粘贴合同 JSON（case_id / matter / commercial / clauses / documents / sources）"></textarea>
+    <div class="error" id="errorBox" hidden></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="panel" id="factsPanel" hidden>
+    <h2>体检事实</h2>
+    <div class="grid2">
+      <div>
+        <table>
+          <thead><tr><th>编号</th><th>必备项</th><th>状态</th><th>涉及条款</th></tr></thead>
+          <tbody id="checklistBody"></tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>规则</th><th>事项</th><th>等级</th><th>程序判定</th></tr></thead>
+          <tbody id="rulesBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
+
+  <section class="panel" id="reviewPanel" hidden>
+    <h2>批注与修订对照</h2>
+    <div id="findings"></div>
+  </section>
+
+  <section class="panel" id="actionPanel" hidden>
+    <h2>待办行动（可直接改写）</h2>
+    <table>
+      <thead><tr><th>序号</th><th>行动</th><th>责任方</th><th>关联条目</th></tr></thead>
+      <tbody id="actionBody"></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button id="applyEdits" class="ghost">应用改写并复检</button>
+      <button id="confirm">确认并导出</button>
+      <button id="downloadMd" class="ghost" disabled>下载 Markdown</button>
+      <button id="downloadJson" class="ghost" disabled>下载 JSON</button>
+    </div>
+    <div class="muted" id="confirmHint" style="margin-top:8px"></div>
+  </section>
 </main>
+<script>
+const state = { case: null, bundle: null, record: null };
+const $ = (id) => document.getElementById(id);
+
+function showError(message) {
+  const box = $("errorBox");
+  box.hidden = !message;
+  box.textContent = message || "";
+}
+
+function setBusy(busy) {
+  ["intake", "review", "applyEdits", "confirm"].forEach((id) => {
+    const el = $(id);
+    if (el) el.disabled = busy || (id === "review" && !state.bundle);
+  });
+}
+
+async function callJson(url, options) {
+  const response = await fetch(url, options);
+  const text = await response.text();
+  let payload = null;
+  try { payload = JSON.parse(text); } catch (err) { payload = null; }
+  if (!response.ok) {
+    const detail = payload && payload.detail ? payload.detail : text.slice(0, 200);
+    throw new Error(`HTTP ${response.status}: ${detail}`);
+  }
+  return payload;
+}
+
+function tagOf(severity) {
+  const cls = severity === "高" ? "high" : severity === "中" ? "mid" : "low";
+  return `<span class="tag ${cls}">${severity}</span>`;
+}
+
+function renderStats(bundle) {
+  const s = bundle.hard_fact_summary;
+  $("stats").innerHTML = [
+    ["体检结论", `<b>${s.conclusion}</b>`],
+    ["风险等级", `<b>${s.risk_band} · ${s.risk_score}</b>`],
+    ["条款覆盖", `<b>${(s.coverage_ratio * 100).toFixed(1)}%</b>`],
+    ["风险条目", `<b>${s.findings_total}</b>`],
+    ["高 / 中 / 低", `<b>${s.high} / ${s.medium} / ${s.low}</b>`],
+    ["阻断项", `<b>${s.blocking_finding_ids.length}</b>`],
+  ].map(([label, value]) => `<div class="stat"><span>${label}</span>${value}</div>`).join("");
+}
+
+function renderFacts(bundle) {
+  const facts = bundle.hard_facts;
+  $("checklistBody").innerHTML = facts.checklist.map((row) => `
+    <tr>
+      <td>${row.item_id}</td>
+      <td>${row.name}</td>
+      <td>${row.status_label}</td>
+      <td>${row.clause_ids.length ? row.clause_ids.join("、") : "—"}</td>
+    </tr>`).join("");
+  $("rulesBody").innerHTML = facts.rules.length ? facts.rules.map((hit) => `
+    <tr>
+      <td>${hit.rule_id}</td>
+      <td>${hit.name}</td>
+      <td>${tagOf(hit.severity)}</td>
+      <td>${hit.message}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="muted">未命中异常条款规则</td></tr>`;
+  $("factsPanel").hidden = false;
+}
+
+function renderReview(bundle) {
+  const facts = bundle.hard_facts;
+  const notes = new Map(bundle.review.finding_notes.map((n) => [n.finding_id, n]));
+  const revisions = new Map(bundle.review.revisions.map((r) => [r.finding_id, r]));
+  $("findings").innerHTML = facts.findings.map((finding) => {
+    const note = notes.get(finding.finding_id) || {};
+    const revision = revisions.get(finding.finding_id) || {};
+    const cls = finding.severity === "高" ? "high" : finding.severity === "中" ? "mid" : "low";
+    const before = revision.before_quote
+      ? `原文：${revision.before_quote}`
+      : "原文：本条无对应条款，属缺失项。";
+    return `
+      <div class="finding ${cls}">
+        <h3>${finding.finding_id} · ${finding.title} ${tagOf(finding.severity)}</h3>
+        <p class="muted">程序判定：${finding.baseline_note}</p>
+        <p>风险后果：${note.impact || ""}</p>
+        <p>谈判要点：${note.negotiation || ""}</p>
+        <blockquote>${before}</blockquote>
+        <p>建议表述：${revision.after_text || ""}</p>
+        <p class="muted">修订理由：${revision.rationale || ""}</p>
+      </div>`;
+  }).join("");
+  $("reviewPanel").hidden = false;
+}
+
+function renderActions(bundle) {
+  $("actionBody").innerHTML = bundle.review.actions.map((action) => `
+    <tr>
+      <td>${action.priority}</td>
+      <td><input data-action="${action.action_id}" value="${action.text.replace(/"/g, "&quot;")}"
+        style="width:100%;border:1px solid #e4e7ec;border-radius:6px;padding:5px 7px;font-size:13px"></td>
+      <td>${action.owner}</td>
+      <td>${action.related_ids.join("、")}</td>
+    </tr>`).join("");
+  $("actionPanel").hidden = false;
+  $("confirmHint").textContent = bundle.edited
+    ? `已改写 ${bundle.action_edit_log.length} 条行动；确认版摘要 ${bundle.final_output_sha256.slice(0, 12)}…`
+    : "未改写，确认版摘要与模型原始摘要一致。";
+}
+
+$("loadSample").onclick = async () => {
+  showError("");
+  try {
+    const sample = await callJson("/api/sample");
+    $("caseInput").value = JSON.stringify(sample, null, 2);
+  } catch (err) { showError(err.message); }
+};
+
+$("intake").onclick = async () => {
+  showError("");
+  let payload;
+  try { payload = JSON.parse($("caseInput").value); }
+  catch (err) { showError("合同 JSON 解析失败：" + err.message); return; }
+  setBusy(true);
+  try {
+    const bundle = await callJson("/api/intake", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    state.case = payload;
+    state.bundle = bundle;
+    $("review").disabled = false;
+    renderStats(bundle);
+    renderFacts(bundle);
+  } catch (err) { showError(err.message); }
+  finally { setBusy(false); }
+};
+
+$("review").onclick = async () => {
+  showError("");
+  setBusy(true);
+  $("confirmHint").textContent = "模型生成中，请稍候…";
+  try {
+    const bundle = await callJson("/api/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ case: state.case }),
+    });
+    state.bundle = bundle;
+    renderStats(bundle);
+    renderFacts(bundle);
+    renderReview(bundle);
+    renderActions(bundle);
+    $("downloadMd").disabled = true;
+    $("downloadJson").disabled = true;
+  } catch (err) { showError(err.message); $("confirmHint").textContent = ""; }
+  finally { setBusy(false); }
+};
+
+$("applyEdits").onclick = async () => {
+  showError("");
+  const edits = {};
+  document.querySelectorAll("input[data-action]").forEach((input) => {
+    const current = state.bundle.review.actions.find((a) => a.action_id === input.dataset.action);
+    if (current && input.value.trim() !== current.text) edits[input.dataset.action] = input.value.trim();
+  });
+  if (!Object.keys(edits).length) { showError("没有检测到行动文本改动"); return; }
+  setBusy(true);
+  try {
+    const bundle = await callJson("/api/review/edit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bundle: state.bundle, edits }),
+    });
+    state.bundle = bundle;
+    renderActions(bundle);
+  } catch (err) { showError(err.message); }
+  finally { setBusy(false); }
+};
+
+$("confirm").onclick = async () => {
+  showError("");
+  setBusy(true);
+  try {
+    const record = await callJson("/api/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ case: state.case, bundle: state.bundle }),
+    });
+    state.record = record;
+    $("confirmHint").textContent = `已确认 ${record.review_id}｜结论 ${record.hard_facts.conclusion}｜确认版摘要 ${record.final_output_sha256.slice(0, 12)}…`;
+    $("downloadMd").disabled = false;
+    $("downloadJson").disabled = false;
+  } catch (err) { showError(err.message); }
+  finally { setBusy(false); }
+};
+
+async function download(kind) {
+  if (!state.record) return;
+  const response = await fetch(`/api/reviews/${state.record.review_id}/export.${kind}`);
+  const blob = await response.blob();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `contract-review-${state.record.review_id.slice(0, 8)}.${kind}`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+$("downloadMd").onclick = () => download("md");
+$("downloadJson").onclick = () => download("json");
+
+(async () => {
+  try {
+    const status = await callJson("/api/model-status");
+    $("modelHint").textContent = status.configured
+      ? `模型已配置：${status.model} @ ${status.host}`
+      : "模型未配置，第二步会显式失败（LLM_BASE_URL / LLM_MODEL / LLM_API_KEY）";
+  } catch (err) {
+    $("modelHint").textContent = "模型状态检测失败";
+  }
+})();
+</script>
 </body>
 </html>
