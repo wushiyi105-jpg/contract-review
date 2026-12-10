@@ -1,4 +1,4 @@
-"""FastAPI entry point for hetong."""
+"""FastAPI entry point for contract_review."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from hetong import __version__
-from hetong.domain.engine import CaseValidationError, build_draft
+from contract_review import __version__
+from contract_review.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="合同体检", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m hetong intake --input examples/hetong-case.json --out draft.json
-uvicorn hetong.iface.web:app --reload
+python -m contract_review intake --input examples/contract-review-case.json --out draft.json
+uvicorn contract_review.iface.web:app --reload
 ```
 
 ## Author

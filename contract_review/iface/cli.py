@@ -1,4 +1,4 @@
-"""Typer command line for hetong."""
+"""Typer command line for contract_review."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from hetong import __version__
-from hetong.domain.engine import CaseValidationError, build_draft, load_case
+from contract_review import __version__
+from contract_review.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="合同体检：做「风险体检」非「起草」")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "hetong-case.json"
-    console.print(f"package=hetong version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "contract-review-case.json"
+    console.print(f"package=contract_review version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

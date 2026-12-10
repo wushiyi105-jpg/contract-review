@@ -1,4 +1,4 @@
-"""Stage-A contract tests for hetong."""
+"""Stage-A contract tests for contract_review."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from hetong.domain.engine import CaseValidationError, build_draft, canonical_digest
-from hetong.iface.cli import app
-from hetong.iface.web import app as web_app
+from contract_review.domain.engine import CaseValidationError, build_draft, canonical_digest
+from contract_review.iface.cli import app
+from contract_review.iface.web import app as web_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "hetong-case.json"
+SAMPLE_PATH = ROOT / "examples" / "contract-review-case.json"
 runner = CliRunner()
 client = TestClient(web_app)
 
@@ -24,7 +24,7 @@ def sample() -> dict[str, Any]:
 
 def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
-    assert case["case_id"] == "hetong-synthetic-001"
+    assert case["case_id"] == "contract-review-synthetic-001"
     assert case["facts"]["synthetic"] is True
     assert case["sources"]
 

@@ -1,5 +1,5 @@
 {
-  "case_id": "hetong-synthetic-001",
+  "case_id": "contract-review-synthetic-001",
   "title": "合同体检",
   "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
   "facts": {

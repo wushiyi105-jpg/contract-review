@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-09-hetong-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-09-contract-review-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m hetong intake --input examples/hetong-case.json`
-- Web：`uvicorn hetong.iface.web:app`
+- CLI：`python -m contract_review intake --input examples/contract-review-case.json`
+- Web：`uvicorn contract_review.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 

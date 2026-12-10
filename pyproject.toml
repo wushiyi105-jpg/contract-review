@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hetong"
+name = "contract_review"
 version = "0.1.0"
 description = "合同体检：做「风险体检」非「起草」"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-hetong = "hetong.iface.cli:app"
+contract_review = "contract_review.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["hetong"]
+packages = ["contract_review"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hetong"]
+known-first-party = ["contract_review"]
