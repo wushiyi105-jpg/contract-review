@@ -55,7 +55,7 @@ def test_quote_must_be_verbatim() -> None:
     payload, output = valid_output()
     for entry in output["revisions"]:
         if entry["before_quote"]:
-            entry["before_quote"] = "本条约定与本合同实际文本不符的伪造片段"
+            entry["before_quote"] = "本条约定与本合同实际文本并不一致的内容片段示例"
             break
     with pytest.raises(ModelOutputError) as exc:
         validate_model_output(output, payload)
