@@ -9,7 +9,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
-
 from fixture_model import PROMPT_PREFIX, SAMPLE_PATH, good_output, load_sample
 
 
