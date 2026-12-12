@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "contract_review"
-version = "0.2.0"
+version = "0.4.0"
 description = "合同体检：做「风险体检」非「起草」"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -44,3 +44,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["contract_review"]
+

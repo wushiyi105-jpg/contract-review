@@ -20,6 +20,7 @@ from contract_review.domain.engine import (
     load_case,
     make_review_bundle,
     review_case,
+    run_agent_review,
 )
 from contract_review.domain.model import ModelCallError, model_status
 from contract_review.domain.store import ReviewStore
@@ -163,6 +164,33 @@ def export(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(payload, encoding="utf-8")
     console.print(f"[green]已导出：{out}（{fmt}，{len(payload)} 字符）[/green]")
+
+
+@app.command()
+def agent(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    out: Annotated[Path, typer.Option("--out", "-o", dir_okay=False)],
+) -> None:
+    """先查只读工具，再由模型写条款批注与修订。"""
+    try:
+        case = load_case(input_path)
+    except CaseValidationError as exc:
+        console.print(f"[red]输入不合规：{exc}[/red]")
+        raise typer.Exit(EXIT_INPUT) from exc
+    try:
+        bundle = run_agent_review(case)
+    except ModelConfigError as exc:
+        console.print(f"[red]模型未配置：{exc}[/red]")
+        raise typer.Exit(EXIT_CONFIG) from exc
+    except ModelCallError as exc:
+        console.print(f"[red]模型调用失败：{exc}[/red]")
+        raise typer.Exit(EXIT_CALL) from exc
+    except (ModelOutputError, CaseValidationError) as exc:
+        console.print(f"[red]输出未通过门禁：{exc}[/red]")
+        raise typer.Exit(EXIT_OUTPUT) from exc
+    _write(out, bundle)
+    calls = bundle["plan"]["summary"]["tool_calls"]
+    console.print(f"[green]已生成 agent 草稿：{out}（{calls} 次工具）[/green]")
 
 
 @app.command()

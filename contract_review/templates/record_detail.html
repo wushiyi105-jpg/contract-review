@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block body %}
+{% set facts = record.hard_facts %}
+{% set review = record.review %}
+<section class="headline">
+  <p class="eyebrow">条款风险批注与修订对照</p>
+  <h1>{{ facts.title }}</h1>
+  <p class="muted">{{ record.case_id }} · 风险分 {{ facts.risk.score }} · {{ facts.risk.band }} · 覆盖 {{ facts.coverage.covered }}/{{ facts.coverage.total }}</p>
+  <div class="actions"><a class="btn" href="/export.md?review_id={{ record.review_id }}">导出 Markdown</a><a class="btn" href="/export.json?review_id={{ record.review_id }}">导出 JSON</a></div>
+</section>
+<section class="panel"><h2>结论</h2><p>{{ review.summary }}</p><p class="muted">{{ facts.conclusion }}</p></section>
+<section class="panel">
+  <h2>逐条影响与谈判方向</h2>
+  <table class="stack">
+    <thead><tr><th>条目</th><th>等级</th><th>影响</th><th>谈判方向</th></tr></thead>
+    <tbody>
+      {% for note in review.finding_notes %}
+      <tr><td data-label="条目">{{ note.finding_id }}</td><td data-label="等级">{{ note.severity }}</td><td data-label="影响">{{ note.impact }}</td><td data-label="谈判方向">{{ note.negotiation }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="panel">
+  <h2>修订对照</h2>
+  {% for rev in review.revisions %}
+  <div class="rev"><h3>{{ rev.finding_id }}</h3>
+    <p><strong>原文：</strong>{{ rev.before_quote or "（该条无需引用原文）" }}</p>
+    <p><strong>改为：</strong>{{ rev.after_text }}</p>
+    <p class="muted">{{ rev.rationale }}</p>
+  </div>
+  {% endfor %}
+</section>
+<section class="panel">
+  <h2>行动清单</h2>
+  <ol>{% for action in review.actions %}<li>{{ action.text }}（{{ action.owner }}）</li>{% endfor %}</ol>
+</section>
+<section class="panel">
+  <h2>校验与追溯</h2>
+  <p class="muted">模型链路：{{ record.model_run.status }} · 决策 {{ record.model_run.decisions or "-" }} 步</p>
+  <p class="code">input {{ record.input_sha256[:12] }} · facts {{ record.hard_facts_sha256[:12] }} · final {{ record.final_output_sha256[:12] }}</p>
+</section>
+{% endblock %}
