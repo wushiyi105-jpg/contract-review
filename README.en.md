@@ -26,4 +26,4 @@ uvicorn contract_review.iface.web:app --reload
 
 ## Author
 
-Shiyi · GitHub @wushiyi105-jpg · 18384198104
+Caspian Rhodes · GitHub @wuCaspian Rhodes105-jpg · BurkhardKellie@outlook.com
