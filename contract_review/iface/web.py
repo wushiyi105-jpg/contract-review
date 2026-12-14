@@ -163,8 +163,6 @@ def api_confirm(payload: dict[str, Any] = JSON_BODY) -> dict[str, Any]:
     if not isinstance(case, dict) or not isinstance(bundle, dict):
         raise HTTPException(status_code=422, detail="需要 case 与 bundle 对象")
     try:
-        if bundle.get("stage") == "agent":
-            return confirm_bundle(case, bundle, store)
         edits = payload.get("action_edits") or payload.get("edits") or {}
         if bundle.get("status") == "reviewed" and edits:
             return confirm_bundle(case, apply_action_edits(bundle, edits), store)
