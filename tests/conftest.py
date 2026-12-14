@@ -161,7 +161,7 @@ class SyntheticModel:
         host, port = self.server.server_address[:2]
         return f"http://{host}:{port}/v1"
 
-    def __enter__(self) -> "SyntheticModel":
+    def __enter__(self) -> SyntheticModel:
         self.thread.start()
         return self
 

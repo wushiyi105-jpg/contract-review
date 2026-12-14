@@ -39,7 +39,7 @@ from contract_review.domain.plan import (
 )
 from contract_review.domain.render import render_markdown
 from contract_review.domain.store import ReviewStore
-from contract_review.domain.tools import TOOL_STEP_LIMIT, TOOL_VERSION, ToolRegistry
+from contract_review.domain.tools import TOOL_STEP_LIMIT, TOOL_VERSION
 
 Runner = Callable[[dict[str, Any]], tuple[dict[str, Any], dict[str, Any]]]
 
