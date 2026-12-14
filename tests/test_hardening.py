@@ -15,13 +15,14 @@ from contract_review.domain.ai_settings import (
     save_settings,
     settings_view,
 )
-from contract_review.domain.analysis import CaseValidationError, build_draft, sha256_value
+from contract_review.domain.analysis import CaseValidationError, sha256_value
 from contract_review.domain.engine import (
     apply_action_edits,
     confirm_bundle,
     review_case,
     run_agent_review,
 )
+from contract_review.domain.facts import build_draft
 from contract_review.domain.model import ModelConfigError
 from contract_review.domain.plan import PlanError
 from tests.conftest import build_model_run, build_review

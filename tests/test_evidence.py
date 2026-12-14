@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from contract_review.domain.analysis import build_draft, sha256_value
+from contract_review.domain.analysis import sha256_value
 from contract_review.domain.engine import (
     apply_action_edits,
     confirm_bundle,
@@ -20,6 +20,7 @@ from contract_review.domain.engine import (
     review_case,
     run_agent_review,
 )
+from contract_review.domain.facts import build_draft
 from contract_review.domain.model import validate_model_output
 from contract_review.domain.store import ReviewStore
 from contract_review.iface.web import app as web_app
